@@ -36,15 +36,18 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8">
+    <div 
+      className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-cover bg-center transition-all duration-1000"
+      style={{ backgroundImage: "linear-gradient(rgba(15, 23, 42, 0.6), rgba(15, 23, 42, 0.8)), url('https://images.unsplash.com/photo-1586773860418-d37222d8fce3?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80')" }}
+    >
+      <div className="max-w-md w-full space-y-8 glass-panel p-10 rounded-2xl animate-slide-up">
         <div>
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
+          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900 tracking-tight">
             Sign in to your account
           </h2>
-          <p className="mt-2 text-center text-sm text-gray-600">
+          <p className="mt-2 text-center text-sm text-gray-700">
             Or{' '}
-            <Link to="/register" className="font-medium text-blue-600 hover:text-blue-500">
+            <Link to="/register" className="font-bold text-indigo-600 hover:text-indigo-800 transition">
               create a new account
             </Link>
           </p>
@@ -60,7 +63,7 @@ const Login = () => {
                 name="email"
                 type="email"
                 required
-                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
+                className="appearance-none rounded-none relative block w-full px-4 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm bg-white/80 backdrop-blur"
                 placeholder="Email address"
                 value={formData.email}
                 onChange={handleChange}
@@ -75,7 +78,7 @@ const Login = () => {
                 name="password"
                 type="password"
                 required
-                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
+                className="appearance-none rounded-none relative block w-full px-4 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm bg-white/80 backdrop-blur mt-1"
                 placeholder="Password"
                 value={formData.password}
                 onChange={handleChange}
@@ -83,9 +86,15 @@ const Login = () => {
             </div>
           </div>
 
+          <div className="flex items-center justify-end text-sm mt-2">
+            <Link to="/forgot-password" className="font-bold text-indigo-600 hover:text-indigo-800 transition">
+              Forgot your password?
+            </Link>
+          </div>
+
           {error && (
-            <div className="rounded-md bg-red-50 p-4">
-              <div className="text-sm text-red-700">{error}</div>
+            <div className="rounded-md bg-red-100 p-4 border border-red-300">
+              <div className="text-sm text-red-800 font-bold">{error}</div>
             </div>
           )}
 
@@ -93,20 +102,20 @@ const Login = () => {
             <button
               type="submit"
               disabled={loading}
-              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+              className="btn-gradient w-full flex justify-center py-3 px-4 rounded-xl text-sm font-bold uppercase tracking-wider"
             >
               {loading ? 'Signing in...' : 'Sign in'}
             </button>
           </div>
 
-          <div className="text-center">
-            <p className="text-sm text-gray-600">
+          <div className="text-center bg-white/40 p-3 rounded-lg border border-white/50">
+            <p className="text-sm text-gray-800 font-medium">
               Login as{' '}
-              <Link to="/doctor-login" className="font-medium text-blue-600 hover:text-blue-500">
+              <Link to="/doctor-login" className="font-bold text-indigo-700 hover:text-indigo-900">
                 Doctor
               </Link>{' '}
               or{' '}
-              <Link to="/patient-login" className="font-medium text-blue-600 hover:text-blue-500">
+              <Link to="/patient-login" className="font-bold text-indigo-700 hover:text-indigo-900">
                 Patient
               </Link>
             </p>

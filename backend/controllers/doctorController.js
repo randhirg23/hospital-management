@@ -6,7 +6,11 @@ const Appointment = require('../models/Appointment');
 // @access  Public
 const getDoctors = async (req, res) => {
   try {
-    const doctors = await User.find({ role: 'doctor' }).select('-password');
+    const filter = { role: 'doctor' };
+    if (req.query.department) {
+      filter.department = req.query.department;
+    }
+    const doctors = await User.find(filter).select('-password');
     res.json(doctors);
   } catch (error) {
     res.status(500).json({ message: error.message });

@@ -1,35 +1,67 @@
-import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const Navbar = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [scrolled, setScrolled] = useState(false);
+
+  const isHome = location.pathname === '/';
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 20) {
+        setScrolled(true);
+      } else {
+        setScrolled(false);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const handleLogout = () => {
     logout();
     navigate('/login');
   };
 
+  const navClasses = `fixed w-full z-50 transition-all duration-300 ${
+    isHome && !scrolled 
+      ? 'bg-transparent py-5' 
+      : 'bg-white/80 backdrop-blur-xl shadow-sm py-3 border-b border-white/40'
+  }`;
+
+  const textClasses = isHome && !scrolled ? 'text-white' : 'text-slate-700';
+  const logoClasses = isHome && !scrolled ? 'text-white' : 'premium-gradient-text';
+
   return (
-    <nav className="bg-white shadow-lg">
-      <div className="container mx-auto px-4">
-        <div className="flex justify-between items-center py-4">
+    <nav className={navClasses}>
+      <div className="container mx-auto px-6">
+        <div className="flex justify-between items-center">
           <div className="flex items-center space-x-4">
-            <Link to="/" className="text-xl font-bold text-blue-600">
-              Hospital Management
+            <Link to="/" className={`text-2xl font-extrabold tracking-tight ${logoClasses} transition-colors duration-300`}>
+              MediCore+
             </Link>
           </div>
 
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-6">
             {user ? (
               <>
-                <span className="text-gray-700">
-                  Welcome, {user.name} ({user.role})
+                <span className={`font-medium ${textClasses} transition-colors duration-300`}>
+                  Welcome, {user.name} <span className="opacity-70 text-sm">({user.role})</span>
                 </span>
+                <Link
+                  to="/dashboard"
+                  className={`font-semibold hover:opacity-80 transition-opacity ${textClasses}`}
+                >
+                  Dashboard
+                </Link>
                 <button
                   onClick={handleLogout}
-                  className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md transition duration-200"
+                  className="bg-rose-500 hover:bg-rose-600 text-white px-5 py-2 rounded-xl text-sm font-semibold transition-all duration-300 shadow-lg shadow-rose-500/30 hover:shadow-rose-500/50 hover:-translate-y-0.5"
                 >
                   Logout
                 </button>
@@ -38,13 +70,17 @@ const Navbar = () => {
               <>
                 <Link
                   to="/login"
-                  className="text-blue-600 hover:text-blue-800 px-3 py-2 rounded-md text-sm font-medium"
+                  className={`font-semibold hover:opacity-80 transition-opacity ${textClasses}`}
                 >
                   Login
                 </Link>
                 <Link
                   to="/register"
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium transition duration-200"
+                  className={
+                    isHome && !scrolled
+                      ? "bg-white text-blue-600 px-6 py-2.5 rounded-xl text-sm font-bold transition-all duration-300 hover:bg-blue-50 shadow-lg hover:-translate-y-0.5"
+                      : "btn-gradient px-6 py-2.5 rounded-xl text-sm font-bold"
+                  }
                 >
                   Register
                 </Link>

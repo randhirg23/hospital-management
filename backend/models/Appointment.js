@@ -28,6 +28,19 @@ const appointmentSchema = new mongoose.Schema({
     enum: ['pending', 'confirmed', 'completed', 'cancelled'],
     default: 'pending',
   },
+  type: {
+    type: String,
+    enum: ['routine', 'emergency', 'follow-up'],
+    default: 'routine',
+  },
+  priority: {
+    type: String,
+    enum: ['normal', 'high', 'emergency'],
+    default: 'normal',
+  },
+  estimatedWaitTime: {
+    type: Number, // in minutes
+  },
   notes: {
     type: String,
   },

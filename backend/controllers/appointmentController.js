@@ -6,12 +6,20 @@ const User = require('../models/User');
 // @access  Private (Patient only)
 const createAppointment = async (req, res) => {
   try {
-    const { doctor, date, time, reason, notes } = req.body;
+    const { doctor, date, time, reason, notes, type, priority } = req.body;
 
     // Check if doctor exists and is a doctor
     const doctorUser = await User.findById(doctor);
     if (!doctorUser || doctorUser.role !== 'doctor') {
       return res.status(400).json({ message: 'Invalid doctor' });
+    }
+
+    // Basic estimated wait time: 0 for emergency, 30 for normal
+    let estimatedWaitTime = 30;
+    if (priority === 'emergency') {
+      estimatedWaitTime = 0;
+    } else if (priority === 'high') {
+      estimatedWaitTime = 15;
     }
 
     const appointment = await Appointment.create({
@@ -21,6 +29,9 @@ const createAppointment = async (req, res) => {
       time,
       reason,
       notes,
+      type: type || 'routine',
+      priority: priority || 'normal',
+      estimatedWaitTime,
       status: 'pending',
     });
 
@@ -149,10 +160,76 @@ const cancelAppointment = async (req, res) => {
   }
 };
 
+// @desc    Get queue status for an appointment
+// @route   GET /api/appointments/:id/queue
+// @access  Private
+const getQueueStatus = async (req, res) => {
+  try {
+    const targetAppointment = await Appointment.findById(req.params.id);
+
+    if (!targetAppointment) {
+      return res.status(404).json({ message: 'Appointment not found' });
+    }
+
+    if (targetAppointment.status === 'completed' || targetAppointment.status === 'cancelled') {
+      return res.json({ patientsAhead: 0, waitTime: 0, currentQueueNo: 0 });
+    }
+
+    // Define priority weights for sorting
+    const priorityWeight = { 'emergency': 1, 'high': 2, 'normal': 3 };
+
+    // Fetch all pending/confirmed appointments for the exact same date and doctor
+    // We assume 'date' is stored correctly so we match exact Date object or string
+    let todayAppointments = await Appointment.find({
+      doctor: targetAppointment.doctor,
+      date: targetAppointment.date,
+      status: { $in: ['pending', 'confirmed'] }
+    });
+
+    // Sort the appointments
+    // 1. By Priority
+    // 2. By Time (using createdAt as tie-breaker if time string is complex, or just use time strings)
+    todayAppointments.sort((a, b) => {
+      const pA = priorityWeight[a.priority] || 3;
+      const pB = priorityWeight[b.priority] || 3;
+      if (pA !== pB) return pA - pB;
+      // if priority same, sort by time string "HH:MM"
+      if (a.time !== b.time) return a.time.localeCompare(b.time);
+      return a.createdAt - b.createdAt; 
+    });
+
+    // Find the current user's index in the queue
+    let index = todayAppointments.findIndex(app => app._id.toString() === targetAppointment._id.toString());
+    
+    // If not found (shouldn't happen for valid pending ones), default to end
+    if (index === -1) index = todayAppointments.length;
+
+    // Calculate sum of estimated Wait Times for all patients AHEAD of target
+    let totalWaitTime = 0;
+    for (let i = 0; i < index; i++) {
+        totalWaitTime += (todayAppointments[i].estimatedWaitTime || 30);
+    }
+
+    // Wait time cannot naturally be exactly 0 unless they are next and the doctor is ready, 
+    // but we add target's own estimatedWaitTime as the total wait window if we want. 
+    // Actually "wait time" means time until they see the doctor, so totalWaitTime is correct.
+    
+    res.json({
+      patientsAhead: index,
+      waitTime: totalWaitTime,
+      currentStatus: targetAppointment.status,
+      yourPriority: targetAppointment.priority
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 module.exports = {
   createAppointment,
   getUserAppointments,
   getAppointmentById,
   updateAppointment,
   cancelAppointment,
+  getQueueStatus,
 };

@@ -15,6 +15,19 @@ connectDB();
 const authRoutes = require('./routes/auth');
 const doctorRoutes = require('./routes/doctors');
 const appointmentRoutes = require('./routes/appointments');
+const recordRoutes = require('./routes/records');
+const adminRoutes = require('./routes/admin');
+const billingRoutes = require('./routes/billing');
+const botRoutes = require('./routes/bot');
+const symptomRoutes = require('./routes/symptoms');
+const pharmacyRoutes = require('./routes/pharmacy');
+const feedbackRoutes = require('./routes/feedback');
+const labRoutes = require('./routes/labs');
+const familyRoutes = require('./routes/family');
+const insuranceRoutes = require('./routes/insurance');
+const wearableRoutes = require('./routes/wearables');
+const bedRoutes = require('./routes/beds');
+const staffRoutes = require('./routes/staff');
 
 // Initialize Express app
 const app = express();
@@ -24,14 +37,14 @@ app.use(helmet());
 
 // Rate limiting
 const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // limit each IP to 100 requests per windowMs
+  windowMs: 15 * 60 * 1000, 
+  max: 100, 
 });
 app.use(limiter);
 
 // CORS configuration
 app.use(cors({
-  origin: '*', // allows all origins
+  origin: '*',
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));
@@ -43,6 +56,19 @@ app.use(express.urlencoded({ extended: true }));
 app.use('/api/auth', authRoutes);
 app.use('/api/doctors', doctorRoutes);
 app.use('/api/appointments', appointmentRoutes);
+app.use('/api/records', recordRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/billing', billingRoutes);
+app.use('/api/bot', botRoutes);
+app.use('/api/symptoms', symptomRoutes);
+app.use('/api/pharmacy', pharmacyRoutes);
+app.use('/api/feedback', feedbackRoutes);
+app.use('/api/labs', labRoutes);
+app.use('/api/family', familyRoutes);
+app.use('/api/insurance', insuranceRoutes);
+app.use('/api/wearables', wearableRoutes);
+app.use('/api/beds', bedRoutes);
+app.use('/api/staff', staffRoutes);
 
 // Health check route
 app.get('/', (req, res) => {
